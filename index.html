@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>報價產生器</title>
+<style>
+  :root{
+    --bg:#f4f5f8; --panel:#ffffff; --ink:#1d2433; --sub:#6b7488;
+    --line:#e6e8ef; --brand:#4f5bd5; --brand-soft:#eef0fb;
+    --core:#f0883e; --opt:#9aa3b5;
+    --shadow:0 1px 2px rgba(20,25,45,.04),0 8px 24px rgba(20,25,45,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+  header h1{font-size:26px;letter-spacing:.5px}
+  header p{color:var(--sub);font-size:14px;margin-top:4px}
+  .topbar{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:12px;color:var(--sub)}
+  .field input{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;min-width:200px}
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+  @media(max-width:880px){.layout{grid-template-columns:1fr}}
+  .group{margin-bottom:22px}
+  .group h2{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px;letter-spacing:1px}
+  .item{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;transition:.15s;box-shadow:var(--shadow)}
+  .item.sel{border-color:var(--brand);background:#fbfbff}
+  .item input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
+  .name{font-size:15px;font-weight:600}
+  .name .del{font-size:11px;color:var(--opt);cursor:pointer;margin-left:8px;font-weight:400}
+  .tags{display:flex;gap:6px;margin-top:3px}
+  .tag{font-size:11px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);color:var(--sub)}
+  .tag.core{color:var(--core);border-color:#f6d4b6;background:#fff7f0}
+  .tag.opt{color:var(--opt)}
+  .controls{display:flex;gap:8px;align-items:center}
+  .controls input{width:56px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;text-align:center}
+  .controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+  .sub{font-size:15px;font-weight:700;min-width:80px;text-align:right}
+  .sub.zero{color:var(--opt);font-weight:500}
+  .addbtn{width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:#fff;color:var(--brand);font-size:14px;cursor:pointer;margin-bottom:22px}
+  .addform{background:#fff;border:1px solid var(--brand);border-radius:12px;padding:16px;margin-bottom:22px;display:none;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .addform.show{display:flex}
+  .addform .field input,.addform .field select{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+  .addform .field input{width:130px}
+  .addform button{padding:9px 16px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;cursor:pointer}
+  .summary{position:sticky;top:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  .summary h3{font-size:14px;margin-bottom:14px}
+  .line{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);padding:5px 0}
+  .line b{color:var(--ink);font-weight:600}
+  .rows{max-height:200px;overflow:auto;margin:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+  .rows .r{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
+  .rows .r span:last-child{color:var(--sub)}
+  .startfee{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);padding:6px 0}
+  .startfee input{width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;text-align:right;font-size:13px}
+  .total{margin-top:14px;padding-top:14px;border-top:2px solid var(--ink)}
+  .total .label{font-size:13px;color:var(--sub)}
+  .total .num{font-size:32px;font-weight:800}
+  .btns{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .btns button{padding:11px;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+  .btns .primary{background:var(--brand);color:#fff}
+  .btns .dark{background:var(--ink);color:#fff}
+  .btns .ghost{background:var(--brand-soft);color:var(--brand)}
+  .terms{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+  .terms h3{font-size:14px;margin-bottom:6px}
+  .terms p{font-size:12px;color:var(--sub);margin-bottom:10px}
+  .terms textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;line-height:1.7;font-family:inherit;resize:vertical}
+  .hint{font-size:11px;color:var(--opt);margin-top:10px;line-height:1.5}
+  .empty{color:var(--opt);font-size:13px;text-align:center;padding:18px 0}
+  #gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999}
+  #gate .box{background:#fff;padding:36px 28px;border-radius:16px;box-shadow:var(--shadow);text-align:center;width:300px}
+  #gate .box h3{margin-bottom:16px;font-size:18px}
+  #gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:10px}
+  #gate button{width:100%;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+
+  /* 列印報價單 */
+  #printArea{display:none}
+  @media print{
+    @page{ margin:1.8cm; }
+    body{background:#fff}
+    .wrap{display:none}
+    #printArea{display:block;color:#000;font-size:13px;padding:8px 10px}
+    #printArea .ph{text-align:center;margin-bottom:6px}
+    #printArea h1{font-size:24px;letter-spacing:4px}
+    #printArea .contact{font-size:12px;color:#444;margin-bottom:24px;text-align:center}
+    #printArea .meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:12px}
+    #printArea table{width:100%;border-collapse:collapse;margin-bottom:16px}
+    #printArea th,#printArea td{border:1px solid #999;padding:9px 12px;text-align:left;font-size:12px}
+    #printArea th{background:#f2f2f4}
+    #printArea td.n,#printArea th.n{text-align:right}
+    #printArea .grand{text-align:right;font-size:17px;font-weight:800;margin-bottom:22px}
+    #printArea .tm{font-size:11px;color:#333;white-space:pre-wrap;line-height:1.9;border-top:1px solid #ccc;padding-top:14px}
+    #printArea .sign{margin-top:56px;font-size:13px;line-height:2.6}
+  }
+</style>
+</head>
+<body>
+<div id="gate"><div class="box"><h3>報價產生器</h3><input id="pw" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter')unlock()"><button onclick="unlock()">進入</button></div></div>
+<div class="wrap">
+  <header>
+    <h1>報價產生器</h1>
+    <p>勾選工作項目，自動帶時薪、即時加總。可新增自訂項目、編輯條款、匯出 PDF 報價單。</p>
+  </header>
+
+  <div class="topbar">
+    <div class="field"><label>客戶／合作單位</label><input id="client" placeholder="例：新商業學校"></div>
+    <div class="field"><label>報價案名稱</label><input id="casename" placeholder="例：企業內訓專案管理案"></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div id="list"></div>
+      <button class="addbtn" onclick="toggleForm()">＋ 新增工作項目</button>
+      <div class="addform" id="addform">
+        <div class="field"><label>項目名稱</label><input id="f_name" placeholder="例：競品分析"></div>
+        <div class="field"><label>分類</label><input id="f_group" placeholder="例：課程製作" list="groups"></div>
+        <datalist id="groups"></datalist>
+        <div class="field"><label>預設工時</label><input id="f_hr" type="number" step="0.5" value="2"></div>
+        <div class="field"><label>時薪級距</label><select id="f_lv"><option value="800">策略 800</option><option value="1200" selected>標準 1,200</option><option value="1800">專業 1,800</option></select></div>
+        <div class="field"><label>類型</label><select id="f_core"><option value="true">核心</option><option value="false">可選</option></select></div>
+        <button onclick="addItem()">加入</button>
+      </div>
+
+      <div class="terms">
+        <h3>報價單公版條款</h3>
+        <p>這版是從你現有報價單萃取的共通條款，可自由增減，會自動記住，匯出 PDF 時帶入。</p>
+        <textarea id="terms"></textarea>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h3>報價摘要</h3>
+      <div id="rows" class="rows"><div class="empty">尚未選擇項目</div></div>
+      <div class="line"><span>已選項目</span><b id="cnt">0 項</b></div>
+      <div class="line"><span>預估總工時</span><b id="hrs">0 小時</b></div>
+      <div class="line"><span>項目小計</span><b id="subtotal">0</b></div>
+      <div class="startfee"><span>專案啟動金（首月扣抵）</span><input id="startfee" type="number" value="10000"></div>
+      <div class="total"><div class="label">總報價</div><div class="num">NT$ <span id="grand">0</span></div></div>
+      <div class="btns">
+        <button class="dark" onclick="exportPDF()">匯出 PDF 報價單</button>
+        <button class="primary" onclick="copyQuote()">複製報價摘要</button>
+        <button class="ghost" onclick="copyNotion()">產生 Notion 寫入指令</button>
+      </div>
+      <div class="hint">啟動金首月扣抵，不重複計入總價。匯出 PDF 時在列印視窗把「頁首及頁尾」取消勾選，網址與日期就不會印出來。Notion 指令貼回對話給我，我幫你寫進報價主檔與明細。</div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+const PW="quote2026";
+function unlock(){if(document.getElementById("pw").value===PW){document.getElementById("gate").remove();}else{alert("密碼錯誤");}}
+const BUILTIN = [
+  {g:"課程製作", name:"講師開發", hr:2, lv:1200, core:false},
+  {g:"課程製作", name:"開發簡報", hr:2, lv:1200, core:false},
+  {g:"課程製作", name:"課綱規劃", hr:4, lv:1200, core:true},
+  {g:"課程製作", name:"課綱、簡報討論", hr:4, lv:1200, core:true},
+  {g:"課程製作", name:"課程拍攝", hr:8, lv:1200, core:true},
+  {g:"課程製作", name:"A copy", hr:3.5, lv:800, core:true},
+  {g:"課程製作", name:"B copy", hr:3.5, lv:800, core:true},
+  {g:"課程製作", name:"字幕校對", hr:3, lv:800, core:true},
+  {g:"課程製作", name:"字卡＆簡報確認", hr:2, lv:800, core:false},
+  {g:"課程製作", name:"Landing Page 規劃", hr:8, lv:1200, core:false},
+  {g:"課程製作", name:"例行會議", hr:10, lv:1200, core:true},
+  {g:"課程製作", name:"溝通成本", hr:5, lv:1200, core:true},
+  {g:"白皮書研究", name:"專案規劃", hr:10, lv:1800, core:true},
+  {g:"白皮書研究", name:"問卷設計", hr:6, lv:1800, core:true},
+  {g:"白皮書研究", name:"數據分析", hr:12, lv:1800, core:true},
+  {g:"白皮書研究", name:"白皮書撰寫", hr:12, lv:1800, core:true},
+  {g:"白皮書研究", name:"專家邀稿相關", hr:12, lv:1200, core:false},
+  {g:"白皮書研究", name:"行銷策略", hr:4, lv:1800, core:false},
+  {g:"通用", name:"專案管理", hr:8, lv:1200, core:true},
+];
+const DEFAULT_TERMS =
+`※ 此報價含 2 次修改調整，內容以不影響既定範圍為原則，超出部分可另行報價。
+※ 課程製作以成品影片每 1 小時為報價基準，實際時長依比例調整總價，多退少補。
+※ 專案啟動金將於第一個月帳務結算時，從總金額中扣抵。
+※ 本專案採按月結算，每月底進行帳務核對，結算當月已完成並交付之項目。
+※ 經雙方確認各階段結算金額後，請於收到勞務報酬單後 30 日內完成支付。
+※ 專案起始時間依實際素材提供進度與雙方確認為準。`;
+
+const CONTACT = {name:"涂芝瑄", email:"chihh.tu@gmail.com", line:"chihh.tu"};
+
+let custom = JSON.parse(localStorage.getItem("qg_custom")||"[]");
+let state=[];
+function buildState(){
+  state = [...BUILTIN, ...custom].map(it=>({...it, sel:false, curHr:it.hr, curLv:it.lv, custom:it.custom||false}));
+}
+buildState();
+
+const nf = n => Math.round(n).toLocaleString("en-US");
+
+function render(){
+  const groups=[...new Set(state.map(s=>s.g))];
+  document.getElementById("groups").innerHTML = groups.map(g=>`<option value="${g}">`).join("");
+  const list=document.getElementById("list"); list.innerHTML="";
+  groups.forEach(g=>{
+    const box=document.createElement("div"); box.className="group"; box.innerHTML=`<h2>${g}</h2>`;
+    state.forEach((s,i)=>{
+      if(s.g!==g) return;
+      const sub=s.sel?s.curHr*s.curLv:0;
+      const opts=[[800,"策略 800"],[1200,"標準 1,200"],[1800,"專業 1,800"]]
+        .map(([v,l])=>`<option value="${v}" ${v===s.curLv?"selected":""}>${l}</option>`).join("");
+      const row=document.createElement("div");
+      row.className="item"+(s.sel?" sel":"");
+      row.innerHTML=`
+        <input type="checkbox" ${s.sel?"checked":""} onchange="toggle(${i})">
+        <div>
+          <div class="name">${s.name}${s.custom?`<span class="del" onclick="delItem(${i})">刪除</span>`:""}</div>
+          <div class="tags"><span class="tag ${s.core?"core":"opt"}">${s.core?"核心":"可選"}</span></div>
+        </div>
+        <div class="controls">
+          <input type="number" step="0.5" value="${s.curHr}" ${!s.sel?"disabled":""} onchange="setHr(${i},this.value)">
+          <span style="color:var(--sub);font-size:12px">h ×</span>
+          <select ${!s.sel?"disabled":""} onchange="setLv(${i},this.value)">${opts}</select>
+          <span class="sub ${sub?"":"zero"}">${nf(sub)}</span>
+        </div>`;
+      box.appendChild(row);
+    });
+    list.appendChild(box);
+  });
+  summarize();
+}
+function toggle(i){state[i].sel=!state[i].sel;render();}
+function setHr(i,v){state[i].curHr=parseFloat(v)||0;render();}
+function setLv(i,v){state[i].curLv=parseInt(v);render();}
+
+function toggleForm(){document.getElementById("addform").classList.toggle("show");}
+function addItem(){
+  const name=document.getElementById("f_name").value.trim();
+  const g=document.getElementById("f_group").value.trim()||"自訂";
+  if(!name) return alert("請填項目名稱");
+  custom.push({g, name, hr:parseFloat(document.getElementById("f_hr").value)||0,
+    lv:parseInt(document.getElementById("f_lv").value),
+    core:document.getElementById("f_core").value==="true", custom:true});
+  localStorage.setItem("qg_custom",JSON.stringify(custom));
+  document.getElementById("f_name").value="";
+  buildState(); render(); toggleForm();
+}
+function delItem(i){
+  const t=state[i];
+  custom=custom.filter(c=>!(c.name===t.name&&c.g===t.g));
+  localStorage.setItem("qg_custom",JSON.stringify(custom));
+  buildState(); render();
+}
+
+function chosen(){return state.filter(s=>s.sel);}
+function summarize(){
+  const c=chosen(), rows=document.getElementById("rows");
+  rows.innerHTML = c.length? c.map(s=>`<div class="r"><span>${s.name}</span><span>${s.curHr}h × ${nf(s.curLv)} = ${nf(s.curHr*s.curLv)}</span></div>`).join("") : `<div class="empty">尚未選擇項目</div>`;
+  const hrs=c.reduce((a,s)=>a+s.curHr,0), sub=c.reduce((a,s)=>a+s.curHr*s.curLv,0);
+  document.getElementById("cnt").textContent=c.length+" 項";
+  document.getElementById("hrs").textContent=hrs+" 小時";
+  document.getElementById("subtotal").textContent=nf(sub);
+  document.getElementById("grand").textContent=nf(sub);
+}
+
+const ta=document.getElementById("terms");
+ta.value=localStorage.getItem("qg_terms")||DEFAULT_TERMS;
+ta.addEventListener("input",()=>localStorage.setItem("qg_terms",ta.value));
+
+function copyQuote(){
+  const c=chosen(); if(!c.length) return alert("還沒選項目");
+  const client=document.getElementById("client").value||"（未填客戶）";
+  const name=document.getElementById("casename").value||"（未填案名）";
+  const sub=c.reduce((a,s)=>a+s.curHr*s.curLv,0);
+  const fee=parseInt(document.getElementById("startfee").value)||0;
+  let t=`【報價】${client}｜${name}\n\n`;
+  c.forEach(s=>t+=`・${s.name}：${nf(s.curHr*s.curLv)}\n`);
+  t+=`\n總報價：NT$ ${nf(sub)}\n專案啟動金 ${nf(fee)}（首月扣抵）`;
+  navigator.clipboard.writeText(t).then(()=>alert("報價摘要已複製"));
+}
+function copyNotion(){
+  const c=chosen(); if(!c.length) return alert("還沒選項目");
+  const data={client:document.getElementById("client").value||"", name:document.getElementById("casename").value||"",
+    startfee:parseInt(document.getElementById("startfee").value)||0,
+    items:c.map(s=>({工作項目:s.name,工時:s.curHr,時薪:s.curLv}))};
+  navigator.clipboard.writeText("請把這筆報價寫進 Notion 報價系統：\n```json\n"+JSON.stringify(data,null,2)+"\n```").then(()=>alert("Notion 寫入指令已複製，貼回對話給我"));
+}
+
+function exportPDF(){
+  const c=chosen(); if(!c.length) return alert("還沒選項目");
+  const client=document.getElementById("client").value||"（未填客戶）";
+  const name=document.getElementById("casename").value||"（未填案名）";
+  const sub=c.reduce((a,s)=>a+s.curHr*s.curLv,0);
+  const fee=parseInt(document.getElementById("startfee").value)||0;
+  const today=new Date().toLocaleDateString("zh-TW");
+  const rows=c.map(s=>`<tr><td>${s.name}</td><td class="n">${nf(s.curHr*s.curLv)}</td></tr>`).join("");
+  document.getElementById("printArea").innerHTML=`
+    <div class="ph"><h1>報 價 單</h1></div>
+    <div class="contact">${CONTACT.name}　${CONTACT.email}　Line：${CONTACT.line}</div>
+    <div class="meta"><div>客戶：${client}</div><div>日期：${today}</div></div>
+    <div class="meta"><div>專案：${name}</div></div>
+    <table>
+      <tr><th>工作項目</th><th class="n">金額</th></tr>
+      ${rows}
+      <tr><th>總計</th><th class="n">${nf(sub)}</th></tr>
+    </table>
+    <div class="grand">總報價 NT$ ${nf(sub)}${fee>0?`　｜　專案啟動金 ${nf(fee)}（首月扣抵）`:""}</div>
+    <div class="tm">${ta.value}</div>
+    <div class="sign"><div>甲方：${client}</div><div>乙方：${CONTACT.name}</div></div>`;
+  window.print();
+}
+
+render();
+</script>
+</body>
+</html>

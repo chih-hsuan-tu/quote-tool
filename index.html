@@ -25,21 +25,20 @@
   @media(max-width:880px){.layout{grid-template-columns:1fr}}
   .group{margin-bottom:22px}
   .group h2{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px;letter-spacing:1px}
-  .item{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;
-    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;transition:.15s;box-shadow:var(--shadow)}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;transition:.15s;box-shadow:var(--shadow)}
+  .item .top{display:flex;align-items:center;gap:12px}
   .item.sel{border-color:var(--brand);background:#fbfbff}
   .item input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
-  .name{font-size:15px;font-weight:600}
+  .name{font-size:15px;font-weight:600;flex:1}
   .name .del{font-size:11px;color:var(--opt);cursor:pointer;margin-left:8px;font-weight:400}
-  .tags{display:flex;gap:6px;margin-top:3px}
   .tag{font-size:11px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);color:var(--sub)}
   .tag.core{color:var(--core);border-color:#f6d4b6;background:#fff7f0}
   .tag.opt{color:var(--opt)}
-  .controls{display:flex;gap:8px;align-items:center}
-  .controls input{width:56px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;text-align:center}
+  .controls{display:flex;gap:6px;align-items:center;margin-top:10px;padding-left:30px;flex-wrap:wrap}
+  .controls .u{color:var(--sub);font-size:12px}
+  .controls input{width:52px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;text-align:center}
   .controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
-  .sub{font-size:15px;font-weight:700;min-width:80px;text-align:right}
-  .sub.zero{color:var(--opt);font-weight:500}
+  .controls .amt{margin-left:auto;font-size:15px;font-weight:700;min-width:80px;text-align:right}
   .addbtn{width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:#fff;color:var(--brand);font-size:14px;cursor:pointer;margin-bottom:22px}
   .addform{background:#fff;border:1px solid var(--brand);border-radius:12px;padding:16px;margin-bottom:22px;display:none;gap:10px;flex-wrap:wrap;align-items:flex-end}
   .addform.show{display:flex}
@@ -69,44 +68,55 @@
   .terms textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;line-height:1.7;font-family:inherit;resize:vertical}
   .hint{font-size:11px;color:var(--opt);margin-top:10px;line-height:1.5}
   .empty{color:var(--opt);font-size:13px;text-align:center;padding:18px 0}
+
   #gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999}
   #gate .box{background:#fff;padding:36px 28px;border-radius:16px;box-shadow:var(--shadow);text-align:center;width:300px}
   #gate .box h3{margin-bottom:16px;font-size:18px}
   #gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:10px}
   #gate button{width:100%;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
 
-  /* 列印報價單 */
-  #printArea{display:none}
+  /* 預覽 / 編輯頁 */
+  #preview{display:none;position:fixed;inset:0;background:#e9ebf0;z-index:998;overflow:auto}
+  #preview.show{display:block}
+  .pvbar{position:sticky;top:0;background:var(--ink);padding:12px 20px;display:flex;gap:10px;align-items:center;z-index:2}
+  .pvbar button{padding:9px 16px;border:0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+  .pvbar .go{background:#fff;color:var(--ink)}
+  .pvbar .back{background:transparent;color:#fff;border:1px solid #555}
+  .pvbar span{color:#aab;font-size:12px;margin-left:6px}
+  #doc{max-width:760px;margin:28px auto;background:#fff;padding:48px 52px;box-shadow:0 6px 30px rgba(0,0,0,.12);color:#000;font-size:13px;line-height:1.7;outline:none}
+  #doc h1{text-align:center;font-size:24px;letter-spacing:6px;margin-bottom:6px}
+  #doc .contact{text-align:center;font-size:12px;color:#444;margin-bottom:26px}
+  #doc .meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  #doc table{width:100%;border-collapse:collapse;margin:14px 0 16px}
+  #doc th,#doc td{border:1px solid #999;padding:9px 12px;font-size:12px;text-align:left}
+  #doc th{background:#f2f2f4}
+  #doc td.n,#doc th.n{text-align:right}
+  #doc td.c,#doc th.c{text-align:center}
+  #doc .grand{text-align:right;font-size:17px;font-weight:800;margin-bottom:22px}
+  #doc .tm{font-size:11px;color:#333;white-space:pre-wrap;line-height:1.9;border-top:1px solid #ccc;padding-top:14px}
+  #doc .sign{margin-top:50px;font-size:13px;line-height:2.6}
   @media print{
-    @page{ margin:1.8cm; }
+    @page{margin:1.8cm}
     body{background:#fff}
-    .wrap{display:none}
-    #printArea{display:block;color:#000;font-size:13px;padding:8px 10px}
-    #printArea .ph{text-align:center;margin-bottom:6px}
-    #printArea h1{font-size:24px;letter-spacing:4px}
-    #printArea .contact{font-size:12px;color:#444;margin-bottom:24px;text-align:center}
-    #printArea .meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:12px}
-    #printArea table{width:100%;border-collapse:collapse;margin-bottom:16px}
-    #printArea th,#printArea td{border:1px solid #999;padding:9px 12px;text-align:left;font-size:12px}
-    #printArea th{background:#f2f2f4}
-    #printArea td.n,#printArea th.n{text-align:right}
-    #printArea .grand{text-align:right;font-size:17px;font-weight:800;margin-bottom:22px}
-    #printArea .tm{font-size:11px;color:#333;white-space:pre-wrap;line-height:1.9;border-top:1px solid #ccc;padding-top:14px}
-    #printArea .sign{margin-top:56px;font-size:13px;line-height:2.6}
+    body>*{display:none !important}
+    #preview{display:block !important;position:static;background:#fff;overflow:visible}
+    .pvbar{display:none !important}
+    #doc{margin:0;padding:0;max-width:none;box-shadow:none}
   }
 </style>
 </head>
 <body>
 <div id="gate"><div class="box"><h3>報價產生器</h3><input id="pw" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter')unlock()"><button onclick="unlock()">進入</button></div></div>
+
 <div class="wrap">
   <header>
     <h1>報價產生器</h1>
-    <p>勾選工作項目，自動帶時薪、即時加總。可新增自訂項目、編輯條款、匯出 PDF 報價單。</p>
+    <p>勾選項目，設定單價與份數，即時加總。可新增自訂項目、編輯條款、預覽並匯出 PDF 報價單。</p>
   </header>
 
   <div class="topbar">
     <div class="field"><label>客戶／合作單位</label><input id="client" placeholder="例：新商業學校"></div>
-    <div class="field"><label>報價案名稱</label><input id="casename" placeholder="例：企業內訓專案管理案"></div>
+    <div class="field"><label>報價案名稱</label><input id="casename" placeholder="例：國泰世華基層主管培訓案"></div>
   </div>
 
   <div class="layout">
@@ -115,9 +125,9 @@
       <button class="addbtn" onclick="toggleForm()">＋ 新增工作項目</button>
       <div class="addform" id="addform">
         <div class="field"><label>項目名稱</label><input id="f_name" placeholder="例：競品分析"></div>
-        <div class="field"><label>分類</label><input id="f_group" placeholder="例：課程製作" list="groups"></div>
+        <div class="field"><label>分類</label><input id="f_group" placeholder="例：培訓專案" list="groups"></div>
         <datalist id="groups"></datalist>
-        <div class="field"><label>預設工時</label><input id="f_hr" type="number" step="0.5" value="2"></div>
+        <div class="field"><label>單一工時</label><input id="f_hr" type="number" step="0.5" value="2"></div>
         <div class="field"><label>時薪級距</label><select id="f_lv"><option value="800">策略 800</option><option value="1200" selected>標準 1,200</option><option value="1800">專業 1,800</option></select></div>
         <div class="field"><label>類型</label><select id="f_core"><option value="true">核心</option><option value="false">可選</option></select></div>
         <button onclick="addItem()">加入</button>
@@ -125,7 +135,7 @@
 
       <div class="terms">
         <h3>報價單公版條款</h3>
-        <p>這版是從你現有報價單萃取的共通條款，可自由增減，會自動記住，匯出 PDF 時帶入。</p>
+        <p>這版是從你現有報價單萃取的共通條款，可自由增減，會自動記住，匯出時帶入。</p>
         <textarea id="terms"></textarea>
       </div>
     </div>
@@ -136,23 +146,31 @@
       <div class="line"><span>已選項目</span><b id="cnt">0 項</b></div>
       <div class="line"><span>預估總工時</span><b id="hrs">0 小時</b></div>
       <div class="line"><span>項目小計</span><b id="subtotal">0</b></div>
-      <div class="startfee"><span>專案啟動金（首月扣抵）</span><input id="startfee" type="number" value="10000"></div>
+      <div class="startfee"><span>專案啟動金（首月扣抵）</span><input id="startfee" type="number" value="0"></div>
       <div class="total"><div class="label">總報價</div><div class="num">NT$ <span id="grand">0</span></div></div>
       <div class="btns">
-        <button class="dark" onclick="exportPDF()">匯出 PDF 報價單</button>
+        <button class="dark" onclick="openPreview()">預覽並匯出 PDF</button>
         <button class="primary" onclick="copyQuote()">複製報價摘要</button>
         <button class="ghost" onclick="copyNotion()">產生 Notion 寫入指令</button>
       </div>
-      <div class="hint">啟動金首月扣抵，不重複計入總價。匯出 PDF 時在列印視窗把「頁首及頁尾」取消勾選，網址與日期就不會印出來。Notion 指令貼回對話給我，我幫你寫進報價主檔與明細。</div>
+      <div class="hint">單價＝單一工時 × 時薪，金額＝單價 × 份數。預覽頁可直接點文字編輯增減，再列印或存成 PDF（列印視窗把「頁首及頁尾」取消勾選，網址日期就不會印出來）。</div>
     </div>
   </div>
 </div>
 
-<div id="printArea"></div>
+<div id="preview">
+  <div class="pvbar">
+    <button class="go" onclick="window.print()">列印 / 存成 PDF</button>
+    <button class="back" onclick="closePreview()">返回修改</button>
+    <span>下方報價單可直接點選文字編輯、增減內容</span>
+  </div>
+  <div id="doc" contenteditable="true"></div>
+</div>
 
 <script>
 const PW="chihchih0317";
 function unlock(){if(document.getElementById("pw").value===PW){document.getElementById("gate").remove();}else{alert("密碼錯誤");}}
+
 const BUILTIN = [
   {g:"課程製作", name:"講師開發", hr:2, lv:1200, core:false},
   {g:"課程製作", name:"開發簡報", hr:2, lv:1200, core:false},
@@ -172,11 +190,18 @@ const BUILTIN = [
   {g:"白皮書研究", name:"白皮書撰寫", hr:12, lv:1800, core:true},
   {g:"白皮書研究", name:"專家邀稿相關", hr:12, lv:1200, core:false},
   {g:"白皮書研究", name:"行銷策略", hr:4, lv:1800, core:false},
+  {g:"培訓專案", name:"對焦會議", hr:6, lv:800, core:true},
+  {g:"培訓專案", name:"焦點訪談", hr:12, lv:1200, core:true},
+  {g:"培訓專案", name:"訪談分析報告", hr:4, lv:800, core:true},
+  {g:"培訓專案", name:"結案回饋報告", hr:4, lv:800, core:true},
+  {g:"培訓專案", name:"課前問卷、前測設計", hr:6, lv:1200, core:true},
+  {g:"培訓專案", name:"教材設計", hr:8, lv:1200, core:false},
+  {g:"培訓專案", name:"講師協作（每位）", hr:8, lv:800, core:true},
   {g:"通用", name:"專案管理", hr:8, lv:1200, core:true},
 ];
 const DEFAULT_TERMS =
 `※ 此報價含 2 次修改調整，內容以不影響既定範圍為原則，超出部分可另行報價。
-※ 課程製作以成品影片每 1 小時為報價基準，實際時長依比例調整總價，多退少補。
+※ 報價範圍以本單所列項目與份數為準，加場、加人、加版等超出範圍部分，將另行報價。
 ※ 專案啟動金將於第一個月帳務結算時，從總金額中扣抵。
 ※ 本專案採按月結算，每月底進行帳務核對，結算當月已完成並交付之項目。
 ※ 經雙方確認各階段結算金額後，請於收到勞務報酬單後 30 日內完成支付。
@@ -187,11 +212,13 @@ const CONTACT = {name:"涂芝瑄", email:"chihh.tu@gmail.com", line:"chihh.tu"};
 let custom = JSON.parse(localStorage.getItem("qg_custom")||"[]");
 let state=[];
 function buildState(){
-  state = [...BUILTIN, ...custom].map(it=>({...it, sel:false, curHr:it.hr, curLv:it.lv, custom:it.custom||false}));
+  state = [...BUILTIN, ...custom].map(it=>({...it, sel:false, curHr:it.hr, curLv:it.lv, curQty:1, custom:it.custom||false}));
 }
 buildState();
 
 const nf = n => Math.round(n).toLocaleString("en-US");
+const unitPrice = s => s.curHr*s.curLv;
+const amount = s => unitPrice(s)*s.curQty;
 
 function render(){
   const groups=[...new Set(state.map(s=>s.g))];
@@ -201,22 +228,24 @@ function render(){
     const box=document.createElement("div"); box.className="group"; box.innerHTML=`<h2>${g}</h2>`;
     state.forEach((s,i)=>{
       if(s.g!==g) return;
-      const sub=s.sel?s.curHr*s.curLv:0;
       const opts=[[800,"策略 800"],[1200,"標準 1,200"],[1800,"專業 1,800"]]
         .map(([v,l])=>`<option value="${v}" ${v===s.curLv?"selected":""}>${l}</option>`).join("");
       const row=document.createElement("div");
       row.className="item"+(s.sel?" sel":"");
       row.innerHTML=`
-        <input type="checkbox" ${s.sel?"checked":""} onchange="toggle(${i})">
-        <div>
+        <div class="top">
+          <input type="checkbox" ${s.sel?"checked":""} onchange="toggle(${i})">
           <div class="name">${s.name}${s.custom?`<span class="del" onclick="delItem(${i})">刪除</span>`:""}</div>
-          <div class="tags"><span class="tag ${s.core?"core":"opt"}">${s.core?"核心":"可選"}</span></div>
+          <span class="tag ${s.core?"core":"opt"}">${s.core?"核心":"可選"}</span>
         </div>
         <div class="controls">
-          <input type="number" step="0.5" value="${s.curHr}" ${!s.sel?"disabled":""} onchange="setHr(${i},this.value)">
-          <span style="color:var(--sub);font-size:12px">h ×</span>
+          <input type="number" step="0.5" value="${s.curHr}" ${!s.sel?"disabled":""} onchange="setHr(${i},this.value)" title="單一工時">
+          <span class="u">h ×</span>
           <select ${!s.sel?"disabled":""} onchange="setLv(${i},this.value)">${opts}</select>
-          <span class="sub ${sub?"":"zero"}">${nf(sub)}</span>
+          <span class="u">×</span>
+          <input type="number" step="1" min="1" value="${s.curQty}" ${!s.sel?"disabled":""} onchange="setQty(${i},this.value)" title="份數">
+          <span class="u">份</span>
+          <span class="amt">${s.sel?nf(amount(s)):"0"}</span>
         </div>`;
       box.appendChild(row);
     });
@@ -227,6 +256,7 @@ function render(){
 function toggle(i){state[i].sel=!state[i].sel;render();}
 function setHr(i,v){state[i].curHr=parseFloat(v)||0;render();}
 function setLv(i,v){state[i].curLv=parseInt(v);render();}
+function setQty(i,v){state[i].curQty=parseInt(v)||1;render();}
 
 function toggleForm(){document.getElementById("addform").classList.toggle("show");}
 function addItem(){
@@ -250,8 +280,8 @@ function delItem(i){
 function chosen(){return state.filter(s=>s.sel);}
 function summarize(){
   const c=chosen(), rows=document.getElementById("rows");
-  rows.innerHTML = c.length? c.map(s=>`<div class="r"><span>${s.name}</span><span>${s.curHr}h × ${nf(s.curLv)} = ${nf(s.curHr*s.curLv)}</span></div>`).join("") : `<div class="empty">尚未選擇項目</div>`;
-  const hrs=c.reduce((a,s)=>a+s.curHr,0), sub=c.reduce((a,s)=>a+s.curHr*s.curLv,0);
+  rows.innerHTML = c.length? c.map(s=>`<div class="r"><span>${s.name}${s.curQty>1?" ×"+s.curQty:""}</span><span>${nf(amount(s))}</span></div>`).join("") : `<div class="empty">尚未選擇項目</div>`;
+  const hrs=c.reduce((a,s)=>a+s.curHr*s.curQty,0), sub=c.reduce((a,s)=>a+amount(s),0);
   document.getElementById("cnt").textContent=c.length+" 項";
   document.getElementById("hrs").textContent=hrs+" 小時";
   document.getElementById("subtotal").textContent=nf(sub);
@@ -266,44 +296,45 @@ function copyQuote(){
   const c=chosen(); if(!c.length) return alert("還沒選項目");
   const client=document.getElementById("client").value||"（未填客戶）";
   const name=document.getElementById("casename").value||"（未填案名）";
-  const sub=c.reduce((a,s)=>a+s.curHr*s.curLv,0);
-  const fee=parseInt(document.getElementById("startfee").value)||0;
+  const sub=c.reduce((a,s)=>a+amount(s),0);
   let t=`【報價】${client}｜${name}\n\n`;
-  c.forEach(s=>t+=`・${s.name}：${nf(s.curHr*s.curLv)}\n`);
-  t+=`\n總報價：NT$ ${nf(sub)}\n專案啟動金 ${nf(fee)}（首月扣抵）`;
+  c.forEach(s=>t+=`・${s.name}：${nf(unitPrice(s))} × ${s.curQty} = ${nf(amount(s))}\n`);
+  t+=`\n總報價：NT$ ${nf(sub)}`;
   navigator.clipboard.writeText(t).then(()=>alert("報價摘要已複製"));
 }
 function copyNotion(){
   const c=chosen(); if(!c.length) return alert("還沒選項目");
   const data={client:document.getElementById("client").value||"", name:document.getElementById("casename").value||"",
     startfee:parseInt(document.getElementById("startfee").value)||0,
-    items:c.map(s=>({工作項目:s.name,工時:s.curHr,時薪:s.curLv}))};
+    items:c.map(s=>({工作項目:s.name,工時:s.curHr,時薪:s.curLv,份數:s.curQty}))};
   navigator.clipboard.writeText("請把這筆報價寫進 Notion 報價系統：\n```json\n"+JSON.stringify(data,null,2)+"\n```").then(()=>alert("Notion 寫入指令已複製，貼回對話給我"));
 }
 
-function exportPDF(){
+function openPreview(){
   const c=chosen(); if(!c.length) return alert("還沒選項目");
   const client=document.getElementById("client").value||"（未填客戶）";
   const name=document.getElementById("casename").value||"（未填案名）";
-  const sub=c.reduce((a,s)=>a+s.curHr*s.curLv,0);
+  const sub=c.reduce((a,s)=>a+amount(s),0);
   const fee=parseInt(document.getElementById("startfee").value)||0;
   const today=new Date().toLocaleDateString("zh-TW");
-  const rows=c.map(s=>`<tr><td>${s.name}</td><td class="n">${nf(s.curHr*s.curLv)}</td></tr>`).join("");
-  document.getElementById("printArea").innerHTML=`
-    <div class="ph"><h1>報 價 單</h1></div>
+  const rows=c.map(s=>`<tr><td>${s.name}</td><td class="n">${nf(unitPrice(s))}</td><td class="c">${s.curQty}</td><td class="n">${nf(amount(s))}</td></tr>`).join("");
+  document.getElementById("doc").innerHTML=`
+    <h1>報 價 單</h1>
     <div class="contact">${CONTACT.name}　${CONTACT.email}　Line：${CONTACT.line}</div>
     <div class="meta"><div>客戶：${client}</div><div>日期：${today}</div></div>
     <div class="meta"><div>專案：${name}</div></div>
     <table>
-      <tr><th>工作項目</th><th class="n">金額</th></tr>
+      <tr><th>工作項目</th><th class="n">單價</th><th class="c">份數</th><th class="n">金額</th></tr>
       ${rows}
-      <tr><th>總計</th><th class="n">${nf(sub)}</th></tr>
+      <tr><th colspan="3">總計</th><th class="n">${nf(sub)}</th></tr>
     </table>
     <div class="grand">總報價 NT$ ${nf(sub)}${fee>0?`　｜　專案啟動金 ${nf(fee)}（首月扣抵）`:""}</div>
-    <div class="tm">${ta.value}</div>
+    <div class="tm">${ta.value.replace(/</g,"&lt;")}</div>
     <div class="sign"><div>甲方：${client}</div><div>乙方：${CONTACT.name}</div></div>`;
-  window.print();
+  document.getElementById("preview").classList.add("show");
+  window.scrollTo(0,0);
 }
+function closePreview(){document.getElementById("preview").classList.remove("show");}
 
 render();
 </script>
